@@ -37,3 +37,8 @@ function loadJsonData(string $path): array
 
     return $data;
 }
+
+function formatPrice(float $price): string
+{
+    return number_format($price, 2, ',', ' ') . ' ₽';
+}
