@@ -11,7 +11,7 @@ require_once __DIR__ . '/../src/Model/Product.php';
 require_once __DIR__ . '/../src/Service/CatalogService.php';
 
 $appName = 'Каталог товаров';
-$appVersion = '0.3';
+$appVersion = '1.0';
 
 $categories = [];
 $products = [];
