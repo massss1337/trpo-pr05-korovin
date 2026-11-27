@@ -6,18 +6,48 @@ ini_set('display_errors', $isLocal ? '1' : '0');
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/../src/functions.php';
+require_once __DIR__ . '/../src/Model/Category.php';
+require_once __DIR__ . '/../src/Model/Product.php';
 
 $appName = 'Каталог товаров';
-$appVersion = '0.1';
+$appVersion = '0.2';
 
 $products = [];
 $categories = [];
 $loadError = '';
 
 try {
-    $products = loadJsonData(__DIR__ . '/../dataset/products.json');
-    $categories = loadJsonData(__DIR__ . '/../dataset/categories.json');
-} catch (RuntimeException $exception) {
+    $categoryRows = loadJsonData(__DIR__ . '/../dataset/categories.json');
+
+    foreach ($categoryRows as $row) {
+        $category = new Category(
+            (int) ($row['id'] ?? 0),
+            (string) ($row['name'] ?? '')
+        );
+
+        $categories[$category->getId()] = $category;
+    }
+
+    $productRows = loadJsonData(__DIR__ . '/../dataset/products.json');
+
+    foreach ($productRows as $row) {
+        $product = new Product(
+            (int) ($row['id'] ?? 0),
+            (string) ($row['name'] ?? ''),
+            (float) ($row['price'] ?? -1),
+            (int) ($row['category_id'] ?? 0),
+            (bool) ($row['active'] ?? true)
+        );
+
+        if (!isset($categories[$product->getCategoryId()])) {
+            throw new RuntimeException(
+                'У товара «' . $product->getName() . '» указана неизвестная категория.'
+            );
+        }
+
+        $products[] = $product;
+    }
+} catch (RuntimeException | InvalidArgumentException $exception) {
     $loadError = $exception->getMessage();
 }
 
